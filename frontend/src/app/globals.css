@@ -1,0 +1,542 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --font-sans: var(--font-plus-jakarta), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, monospace;
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-surface: var(--surface);
+  --color-surface-elevated: var(--surface-elevated);
+  --color-border: var(--border);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+}
+
+:root {
+  color-scheme: light;
+  --background: #f6f7f9;
+  --foreground: #09090b;
+  --surface: #ffffff;
+  --surface-elevated: #f1f2f5;
+  --border: rgba(9, 9, 11, 0.09);
+  --muted: #eef0f3;
+  --muted-foreground: #52525b;
+  --primary: #09090b;
+  --primary-foreground: #fafafa;
+
+  /* Physical Light & Shadow Elevation System (Light Mode) */
+  --ambient-light: radial-gradient(
+    ellipse 85% 45% at 50% -10%,
+    rgba(255, 255, 255, 0.95),
+    transparent 70%
+  );
+  --shadow-surface:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    0 1px 2px rgba(9, 9, 11, 0.045),
+    0 8px 22px -12px rgba(9, 9, 11, 0.09);
+  --shadow-surface-hover:
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    0 2px 5px rgba(9, 9, 11, 0.06),
+    0 16px 32px -12px rgba(9, 9, 11, 0.14);
+  --shadow-floating:
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    0 6px 16px rgba(9, 9, 11, 0.08),
+    0 24px 48px -12px rgba(9, 9, 11, 0.18);
+  --shadow-header:
+    0 1px 0 rgba(9, 9, 11, 0.04),
+    0 6px 18px -10px rgba(9, 9, 11, 0.08);
+  --shadow-sidebar: 1px 0 24px -10px rgba(9, 9, 11, 0.08);
+  --shadow-inset: inset 0 1px 2px rgba(9, 9, 11, 0.06);
+}
+
+.dark {
+  color-scheme: dark;
+  --background: #09090b;
+  --foreground: #fafafa;
+  --surface: #0e0e11;
+  --surface-elevated: #16161a;
+  --border: rgba(255, 255, 255, 0.085);
+  --muted: #18181b;
+  --muted-foreground: #a1a1aa;
+  --primary: #fafafa;
+  --primary-foreground: #09090b;
+
+  /* Physical Light & Shadow Elevation System (Dark Mode) */
+  --ambient-light: radial-gradient(
+    ellipse 75% 42% at 50% -8%,
+    rgba(255, 255, 255, 0.045),
+    transparent 70%
+  );
+  --shadow-surface:
+    inset 0 1px 0 rgba(255, 255, 255, 0.06),
+    0 1px 2px rgba(0, 0, 0, 0.48),
+    0 12px 28px -14px rgba(0, 0, 0, 0.72);
+  --shadow-surface-hover:
+    inset 0 1px 0 rgba(255, 255, 255, 0.1),
+    0 4px 10px rgba(0, 0, 0, 0.55),
+    0 20px 42px -14px rgba(0, 0, 0, 0.85);
+  --shadow-floating:
+    inset 0 1px 0 rgba(255, 255, 255, 0.09),
+    0 8px 24px rgba(0, 0, 0, 0.58),
+    0 28px 64px -14px rgba(0, 0, 0, 0.88);
+  --shadow-header:
+    0 1px 0 rgba(255, 255, 255, 0.03),
+    0 8px 24px -10px rgba(0, 0, 0, 0.65);
+  --shadow-sidebar: 8px 0 32px -12px rgba(0, 0, 0, 0.7);
+  --shadow-inset: inset 0 1px 2px rgba(0, 0, 0, 0.45);
+}
+
+@layer base {
+  * {
+    border-color: var(--border);
+  }
+  html {
+    scroll-behavior: smooth;
+    scrollbar-gutter: stable;
+  }
+  body {
+    background-color: var(--background);
+    background-image: var(--ambient-light);
+    background-attachment: fixed;
+    color: var(--foreground);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+  ::selection {
+    background-color: var(--foreground);
+    color: var(--background);
+  }
+}
+
+/* Global physical elevation across all surfaces, headers, sidebars & floating layers */
+.rounded-2xl.bg-surface,
+.rounded-xl.bg-surface {
+  box-shadow: var(--shadow-surface);
+}
+
+header.sticky {
+  box-shadow: var(--shadow-header);
+}
+
+aside.lg\:fixed {
+  box-shadow: var(--shadow-sidebar);
+}
+
+.bf-popover-panel,
+[role="menu"],
+[role="dialog"] {
+  box-shadow: var(--shadow-floating);
+}
+
+/* Precision micro-scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(113, 113, 122, 0.28);
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(113, 113, 122, 0.5);
+}
+
+/* Fine architectural grid (very subtle, never noisy) */
+.bf-hairline-grid {
+  background-image:
+    linear-gradient(to right, var(--border) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--border) 1px, transparent 1px);
+  background-size: 64px 64px;
+  background-position: 0 0;
+}
+
+/* Fine architectural dot-matrix texture for feature & CTA banners */
+.bf-dot-pattern {
+  background-image: radial-gradient(
+    circle,
+    rgba(9, 9, 11, 0.14) 1px,
+    transparent 1px
+  );
+  background-size: 18px 18px;
+}
+
+.dark .bf-dot-pattern {
+  background-image: radial-gradient(
+    circle,
+    rgba(255, 255, 255, 0.14) 1px,
+    transparent 1px
+  );
+}
+
+/* Container-aware grid laser canvas so beams span exact hero width/height */
+.bf-grid-stage {
+  container-type: size;
+}
+
+/* Pure monochrome Platinum / Daylight studio light behind hero architectural grid */
+@keyframes bf-studio-breathe {
+  0%,
+  100% {
+    opacity: 0.88;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+.bf-hero-studio-light {
+  background-image:
+    radial-gradient(
+      ellipse 70% 55% at 50% -10%,
+      rgba(255, 255, 255, 1) 0%,
+      rgba(255, 255, 255, 0.55) 42%,
+      transparent 74%
+    ),
+    radial-gradient(
+      ellipse 42% 52% at 74% 52%,
+      rgba(9, 9, 11, 0.042) 0%,
+      transparent 72%
+    );
+  animation: bf-studio-breathe 12s ease-in-out infinite;
+  will-change: opacity;
+}
+
+.dark .bf-hero-studio-light {
+  background-image:
+    radial-gradient(
+      ellipse 68% 54% at 50% -10%,
+      rgba(255, 255, 255, 0.13) 0%,
+      rgba(255, 255, 255, 0.045) 42%,
+      transparent 74%
+    ),
+    radial-gradient(
+      ellipse 38% 50% at 74% 52%,
+      rgba(255, 255, 255, 0.068) 0%,
+      rgba(255, 255, 255, 0.018) 48%,
+      transparent 76%
+    );
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bf-hero-studio-light {
+    animation: none;
+    opacity: 1;
+  }
+}
+
+/* Precision monochrome architectural grid laser pulses (Linear/Vercel style) */
+@keyframes bf-beam-x-ltr {
+  0% {
+    transform: translate3d(-200px, 0, 0);
+    opacity: 0;
+  }
+  8% {
+    opacity: 1;
+  }
+  92% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate3d(calc(100cqw + 200px), 0, 0);
+    opacity: 0;
+  }
+}
+
+@keyframes bf-beam-x-rtl {
+  0% {
+    transform: translate3d(calc(100cqw + 200px), 0, 0);
+    opacity: 0;
+  }
+  8% {
+    opacity: 1;
+  }
+  92% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate3d(-200px, 0, 0);
+    opacity: 0;
+  }
+}
+
+@keyframes bf-beam-y-ttb {
+  0% {
+    transform: translate3d(0, -180px, 0);
+    opacity: 0;
+  }
+  8% {
+    opacity: 1;
+  }
+  92% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate3d(0, calc(100cqh + 180px), 0);
+    opacity: 0;
+  }
+}
+
+.bf-laser-x-ltr {
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    color-mix(in srgb, var(--foreground) 32%, transparent) 60%,
+    color-mix(in srgb, var(--foreground) 88%, transparent) 100%
+  );
+  box-shadow: 0 0 8px color-mix(in srgb, var(--foreground) 28%, transparent);
+  animation: bf-beam-x-ltr 8.5s linear infinite both;
+  will-change: transform, opacity;
+}
+
+.bf-laser-x-rtl {
+  background: linear-gradient(
+    270deg,
+    transparent 0%,
+    color-mix(in srgb, var(--foreground) 28%, transparent) 60%,
+    color-mix(in srgb, var(--foreground) 82%, transparent) 100%
+  );
+  box-shadow: 0 0 8px color-mix(in srgb, var(--foreground) 24%, transparent);
+  animation: bf-beam-x-rtl 10.5s linear infinite both;
+  will-change: transform, opacity;
+}
+
+.bf-laser-y-ttb {
+  background: linear-gradient(
+    180deg,
+    transparent 0%,
+    color-mix(in srgb, var(--foreground) 28%, transparent) 60%,
+    color-mix(in srgb, var(--foreground) 85%, transparent) 100%
+  );
+  box-shadow: 0 0 8px color-mix(in srgb, var(--foreground) 26%, transparent);
+  animation: bf-beam-y-ttb 7.5s linear infinite both;
+  will-change: transform, opacity;
+}
+
+.bf-laser-y-ttb-slow {
+  background: linear-gradient(
+    180deg,
+    transparent 0%,
+    color-mix(in srgb, var(--foreground) 26%, transparent) 60%,
+    color-mix(in srgb, var(--foreground) 80%, transparent) 100%
+  );
+  box-shadow: 0 0 8px color-mix(in srgb, var(--foreground) 22%, transparent);
+  animation: bf-beam-y-ttb 9.5s linear infinite both;
+  will-change: transform, opacity;
+}
+
+/* Smooth GPU-accelerated market asset marquee */
+@keyframes bf-marquee {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.bf-animate-marquee {
+  animation: bf-marquee 42s linear infinite;
+  will-change: transform;
+}
+
+.bf-animate-marquee:hover {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bf-laser-x-ltr,
+  .bf-laser-x-rtl,
+  .bf-laser-y-ttb,
+  .bf-laser-y-ttb-slow {
+    animation: none;
+    opacity: 0;
+  }
+  .bf-animate-marquee {
+    animation: none;
+  }
+}
+
+/* Zero-layout-shift GPU shimmer skeleton */
+@keyframes bf-shimmer {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+.bf-skeleton {
+  position: relative;
+  overflow: hidden;
+}
+
+.bf-skeleton::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(148, 163, 184, 0.14) 50%,
+    transparent 100%
+  );
+  animation: bf-shimmer 1.45s infinite cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bf-skeleton::after {
+    animation: none;
+  }
+}
+
+/* Slide-over sheet & Radix popover/dialog animations */
+@keyframes bf-sheet-in {
+  from {
+    transform: translateX(100%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+@keyframes bf-popover-in {
+  from {
+    opacity: 0;
+    transform: translateY(-3px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes bf-overlay-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes bf-modal-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.bf-sheet-panel {
+  animation: bf-sheet-in 220ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.bf-popover-panel {
+  animation: bf-popover-in 140ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.bf-overlay-fade {
+  animation: bf-overlay-in 150ms ease-out forwards;
+}
+
+.bf-modal-panel {
+  animation: bf-modal-in 180ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bf-sheet-panel,
+  .bf-popover-panel,
+  .bf-overlay-fade,
+  .bf-modal-panel,
+  .bf-magic-spin {
+    animation: none;
+  }
+}
+
+/* Orbiting colorful border light beam for primary analysis CTA */
+@keyframes bf-magic-spin {
+  from {
+    transform: translate(-50%, -50%) rotate(0deg);
+  }
+  to {
+    transform: translate(-50%, -50%) rotate(360deg);
+  }
+}
+
+.bf-magic-spin {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: max(280px, 130%);
+  aspect-ratio: 1 / 1;
+  background: conic-gradient(
+    from 0deg,
+    transparent 0deg 115deg,
+    #10b981 165deg,
+    #38bdf8 215deg,
+    #a855f7 265deg,
+    #f43f5e 315deg,
+    #f59e0b 348deg,
+    transparent 360deg
+  );
+  animation: bf-magic-spin 3.2s linear infinite;
+  will-change: transform;
+}
+
+/* Tactile institutional card elevation */
+.bf-card-interactive {
+  position: relative;
+  transition:
+    transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 180ms ease,
+    box-shadow 180ms ease;
+}
+.bf-card-interactive:hover {
+  transform: translateY(-2px);
+  border-color: color-mix(in srgb, var(--foreground) 22%, transparent);
+  box-shadow: var(--shadow-surface-hover);
+}
+
+/* Tiptap editor & sanitized prose */
+.bf-prose p {
+  margin-bottom: 0.5rem;
+}
+.bf-prose p:last-child {
+  margin-bottom: 0;
+}
+.bf-prose ul {
+  list-style: disc;
+  padding-left: 1.25rem;
+  margin: 0.4rem 0;
+}
+.bf-prose ol {
+  list-style: decimal;
+  padding-left: 1.25rem;
+  margin: 0.4rem 0;
+}
+.bf-prose strong {
+  font-weight: 600;
+}
+.ProseMirror {
+  outline: none;
+  min-height: 120px;
+}
+.ProseMirror p.is-editor-empty:first-child::before {
+  content: attr(data-placeholder);
+  color: var(--muted-foreground);
+  pointer-events: none;
+  float: left;
+  height: 0;
+}
