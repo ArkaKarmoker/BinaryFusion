@@ -1,0 +1,19 @@
+name: Hourly Demo Sandbox Auto-Reset
+
+# Keeps the shared portfolio demo accounts ('trader' & 'admin') fresh every hour.
+# Uses the same BACKEND_URL and CRON_SECRET_TOKEN GitHub Repository Secrets as cron.yml.
+
+on:
+  schedule:
+    - cron: "0 * * * *" # Every hour at :00 UTC
+  workflow_dispatch:
+
+jobs:
+  reset-demo:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Reset Demo Sandbox Accounts & Seed Data
+        run: |
+          curl --fail --silent --show-error -X POST \
+            -H "X-Cron-Secret: ${{ secrets.CRON_SECRET_TOKEN }}" \
+            "${{ secrets.BACKEND_URL }}/api/v1/accounts/internal/cron/reset-demo/"

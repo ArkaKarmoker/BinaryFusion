@@ -1,0 +1,28 @@
+name: Daily Scheduled Jobs (Calendar Sync & Subscription Expiry)
+
+# 100% Free GitHub Actions Cron replacing APScheduler & paid Celery workers.
+# Also keeps Supabase PostgreSQL active daily so the free tier never pauses!
+# Add these two Repository Secrets in GitHub -> Settings -> Secrets -> Actions:
+#   BACKEND_URL       = https://binaryfusion.onrender.com
+#   CRON_SECRET_TOKEN = <same value as CRON_SECRET_TOKEN on Render>
+
+on:
+  schedule:
+    - cron: "0 0 * * *" # Daily at 00:00 UTC
+  workflow_dispatch:
+
+jobs:
+  run-daily-jobs:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Sync Forex Factory Economic Calendar
+        run: |
+          curl --fail --silent --show-error -X POST \
+            -H "X-Cron-Secret: ${{ secrets.CRON_SECRET_TOKEN }}" \
+            "${{ secrets.BACKEND_URL }}/api/v1/predictor/internal/cron/sync-calendar/"
+
+      - name: Process Expired Subscriptions & Auto-Renewals
+        run: |
+          curl --fail --silent --show-error -X POST \
+            -H "X-Cron-Secret: ${{ secrets.CRON_SECRET_TOKEN }}" \
+            "${{ secrets.BACKEND_URL }}/api/v1/billing/internal/cron/check-subscriptions/"

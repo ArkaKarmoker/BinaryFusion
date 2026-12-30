@@ -1,0 +1,72 @@
+# Render Blueprint for BinaryFusion v2 DRF API (Docker)
+# Designed to reuse your existing https://binaryfusion.onrender.com service!
+# Root "/" and legacy v1 URLs automatically redirect to your Vercel Next.js frontend.
+
+services:
+  - type: web
+    name: binaryfusion
+    runtime: docker
+    plan: free
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: ./backend
+    healthCheckPath: /api/health/
+    envVars:
+      - key: DJANGO_DEBUG
+        value: "False"
+      - key: DJANGO_SECRET_KEY
+        generateValue: true
+      - key: DJANGO_ALLOWED_HOSTS
+        value: "binaryfusion.onrender.com"
+      - key: WEB_CONCURRENCY
+        value: "2"
+      - key: FRONTEND_URL
+        value: "https://binaryfusion.vercel.app"
+      - key: BACKEND_URL
+        value: "https://binaryfusion.onrender.com"
+      - key: CORS_ALLOWED_ORIGINS
+        value: "https://binaryfusion.vercel.app"
+      - key: CSRF_TRUSTED_ORIGINS
+        value: "https://binaryfusion.onrender.com,https://binaryfusion.vercel.app"
+      # Set these securely in Render Dashboard Environment Variables:
+      - key: DATABASE_URL
+        sync: false # Supabase PostgreSQL Shared Pooler (IPv4) URL
+      - key: REDIS_URL
+        sync: false # Upstash Redis rediss:// URL
+      - key: CRON_SECRET_TOKEN
+        generateValue: true
+      - key: ENABLE_DEMO_SEED
+        value: "True" # Set to "False" in real production to disable demo account seeding
+      - key: DEMO_SANDBOX_MODE
+        value: "True" # Protects demo accounts from destructive edits & auto-resets hourly
+      - key: DEMO_RESET_INTERVAL_MINUTES
+        value: "60"
+      - key: GOOGLE_CLIENT_ID
+        sync: false
+      - key: NOWPAYMENTS_API_KEY
+        sync: false
+      - key: NOWPAYMENTS_IPN_SECRET
+        sync: false
+      - key: NOWPAYMENTS_SANDBOX
+        value: "True"
+      - key: EMAIL_HOST_USER
+        sync: false
+      - key: EMAIL_HOST_PASSWORD
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: USE_S3_STORAGE
+        value: "False"
+      - key: AWS_ACCESS_KEY_ID
+        sync: false
+      - key: AWS_SECRET_ACCESS_KEY
+        sync: false
+      - key: AWS_STORAGE_BUCKET_NAME
+        value: "binaryfusion-media"
+      - key: AWS_S3_ENDPOINT_URL
+        sync: false
+      - key: AWS_S3_REGION_NAME
+        value: "ap-southeast-1"
+      - key: AWS_S3_CUSTOM_DOMAIN
+        sync: false
+      - key: SENTRY_DSN
+        sync: false
